@@ -10,6 +10,8 @@
 import json, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, "experiments")]
+import _assets
+if not _assets.have_bad_apple(): _assets.skip_module("test_pv_campaign (every check reads the Bad Apple frames)")
 import pv_atlas, pv_v0, pv_vca as V
 
 X = pv_v0.video()

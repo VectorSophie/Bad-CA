@@ -5,6 +5,7 @@
 import json, os, signal, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PY = sys.executable
 sys.path.insert(0, os.path.join(ROOT, "experiments")); sys.path.insert(0, ROOT)
+import _assets
 WORK = r'''
 import sys, time, json
 from multiprocessing import Pool
@@ -38,12 +39,15 @@ def metered(tmp, tag, wall, term_after=None):
 
 
 if __name__ == "__main__":
-    import numpy as np, rr_scale
-    from exp45_c12 import target
-    F = target("0:6572").astype(np.uint8)[4500:4512]
-    t = time.time(); r = rr_scale.solve(F, "full", 3, 1, lambda y, x: (y, x), timeout=3); dt = time.time() - t
-    assert r["status"] == "TIMEOUT" and r["solve_wall_s"] < 6, (r["status"], r["solve_wall_s"]); print("sat time limit ok", round(dt, 1), "s")
+    if _assets.have_bad_apple():   # 1. the hard instance is a Bad Apple crop
+        import numpy as np, rr_scale
+        from exp45_c12 import target
+        F = target("0:6572").astype(np.uint8)[4500:4512]
+        t = time.time(); r = rr_scale.solve(F, "full", 3, 1, lambda y, x: (y, x), timeout=3); dt = time.time() - t
+        assert r["status"] == "TIMEOUT" and r["solve_wall_s"] < 6, (r["status"], r["solve_wall_s"]); print("sat time limit ok", round(dt, 1), "s")
+    else:
+        _assets.skip_part("test_meter 1 (SAT time limit on a Bad Apple crop)")
     with tempfile.TemporaryDirectory() as tmp:
         print("wall kill ok", metered(tmp, "meterwall", 5))
         print("sigterm ok", metered(tmp, "metersig", 600, term_after=5))
-    print("ALL OK")
+    print("ALL OK"); _assets.finish()

@@ -12,6 +12,8 @@
 import copy, json, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, "experiments")]
+import _assets
+if not _assets.have_bad_apple(): _assets.skip_module("test_s0_codebook (every check reads the Bad Apple frames)")
 import s0_codebook as s0
 
 rng = np.random.default_rng(0)

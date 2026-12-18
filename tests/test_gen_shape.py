@@ -13,6 +13,7 @@ import hashlib, json, os, sys, tempfile
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, "experiments")]
 from ca import datasets
+import _assets
 import gen_train as G, shape_ca as S, pv_vca as V
 
 # 1. registry
@@ -21,8 +22,11 @@ m = datasets.manifest("fantasmagorie"); F = datasets.frames("fantasmagorie"); as
 src = os.path.join(ROOT, m["source"]["local_path"])
 if os.path.exists(src):
     data = open(src, "rb").read(); assert hashlib.sha256(data).hexdigest() == m["source"]["sha256"] and hashlib.sha1(data).hexdigest() == m["source"]["commons_sha1"]
-from exp45_c12 import target
-assert (datasets.frames("bad_apple")[:50] == target("0:50")).all()
+if _assets.have_bad_apple():
+    from exp45_c12 import target
+    assert (datasets.frames("bad_apple")[:50] == target("0:50")).all()
+else:
+    _assets.skip_part("test_gen_shape 1 (Bad Apple frames == original loader)")
 
 # 2. splits
 for T in (6572, 1687):
@@ -66,4 +70,4 @@ from scipy import ndimage
 dl = S.morph_run(f, 1, {0: np.ones((1, 9, 1), int)}, V.region_map((3, 3)))[0, 0]; assert (dl.astype(bool) == ndimage.binary_dilation(f, ndimage.generate_binary_structure(2, 1))).all()
 g4 = np.zeros((1, 9, 2), int); g4[..., 0] = V.Q; gl = S.lsca_run(blk, 2, {0: g4}, V.region_map((3, 3)))[0]   # phase starts at Q/2: first layer at frame 1
 cr = ndimage.generate_binary_structure(2, 1); assert (gl[0].astype(bool) == ndimage.binary_dilation(blk, cr)).all() and (gl[1].astype(bool) == ndimage.binary_dilation(blk, cr, 2)).all()
-print("test_gen_shape: all checks passed")
+print("test_gen_shape: all checks passed"); _assets.finish()

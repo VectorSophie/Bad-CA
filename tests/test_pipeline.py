@@ -5,6 +5,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "experiments"))
 from ca import pipeline
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _assets
 
 COLOR = os.path.join(ROOT, "tests", "data", "color_ball_96x64.mp4"); BA = os.path.join(ROOT, "refs", "Bad-Apple-Starter", "BadApple!!.mp4")
 
@@ -23,6 +24,7 @@ def test_color_and_cache():
 
 
 def test_bad_apple_path():
+    if not _assets.have_bad_apple(): return _assets.skip_part("test_pipeline.test_bad_apple_path")
     from exp40_c11 import target
     d, m = pipeline.prep(BA, 4500, 56, 48, threshold=128)
     assert (np.load(os.path.join(d, "bin.npy")) == target("main")).all() and m["preprocessing"]["height"] == 36
@@ -51,6 +53,7 @@ def test_export_only_replay():
 
 def test_v2_info_import_replay():
     """ncab-v2 (phased) through the CLI functions: info, import (copied as is), export-only replay, comparison video."""
+    if not _assets.have_bad_apple(): return _assets.skip_part("test_pipeline.test_v2_info_import_replay (import_export reads the source video)")
     v2 = os.path.join(ROOT, "runs", "featured", "interim_0-1467.ncab"); inf = pipeline.info(v2)
     assert inf["format"] == "ncab-v2" and inf["T"] == 1468 and inf["phases"] == 26
     run = tempfile.mkdtemp(); r, sizes = pipeline.import_export(v2, run, BA, 0, 48)
@@ -73,4 +76,6 @@ def test_phased_training_cli():
 
 
 if __name__ == "__main__":
-    for f in (test_color_and_cache, test_bad_apple_path, test_rejects, test_export_only_replay, test_v2_info_import_replay, test_phased_training_cli): f(); print("ok", f.__name__)
+    for f in (test_color_and_cache, test_bad_apple_path, test_rejects, test_export_only_replay, test_v2_info_import_replay, test_phased_training_cli):
+        if f() is not _assets.SKIPPED: print("ok", f.__name__)
+    _assets.finish()
